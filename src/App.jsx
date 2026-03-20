@@ -3,7 +3,7 @@ import Quiz from "./components/Quiz";
 function App() {
   return (
     <div className="container">
-      <h1>quiz vui lap trinh</h1>
+      <h1 className="quizh1">QuangQuiz</h1>
       <Quiz />
     </div>
   );

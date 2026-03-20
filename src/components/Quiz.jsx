@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Results from "./Results";
+import "../index.css";
 import { quizData } from "../data/data";
 
 const Quiz = () => {
@@ -7,35 +8,37 @@ const Quiz = () => {
   const [userAnswers, setUserAnswers] = useState(
     Array.from({ length: quizData.length }),
   );
-  const [currentQuesion, setCurrentQuestion] = useState(0);
-
+  const [currentQuestion, setCurrentQuestion] = useState(0);
   const [isQuizEnded, setIsQuizEnded] = useState(false);
-
   const [score, setScore] = useState(0);
 
-  const handleSelctOption = (option, index) => {
-    if (option === quizData[currentQuesion].answer) {
-      setScore((prev) => prev + 1);
-    }
+  const handleSelectOption = (option, index) => {
+    if (!optionSelected) {
+      if (option === quizData[currentQuestion].answer) {
+        setScore((prev) => prev + 1);
+      }
 
-    setOptionSelected(option);
-    const newUserAnswers = [...userAnswers];
-    newUserAnswers[currentQuesion] = index;
-    setUserAnswers(newUserAnswers);
+      setOptionSelected(option);
+      const newUserAnswers = [...userAnswers];
+      newUserAnswers[currentQuestion] = index;
+      setUserAnswers(newUserAnswers);
+    }
   };
 
   const goNext = () => {
-    if (currentQuesion === quizData.length - 1) {
+    if (currentQuestion === quizData.length - 1) {
       setIsQuizEnded(true);
     } else {
       setCurrentQuestion((prev) => prev + 1);
     }
   };
+
   const goBack = () => {
-    if (currentQuesion > 0) {
+    if (currentQuestion > 0) {
       setCurrentQuestion((prev) => prev - 1);
     }
   };
+
   const restartQuiz = () => {
     setCurrentQuestion(0);
     setIsQuizEnded(false);
@@ -50,20 +53,13 @@ const Quiz = () => {
   };
 
   useEffect(() => {
-    const answer = Number(userAnswers[currentQuesion]);
-    const pastOptionSelected = quizData[currentQuesion].options[answer];
-    if (answer !== undefined) {
-      setOptionSelected(pastOptionSelected);
+    const answerIndex = userAnswers[currentQuestion];
+    if (answerIndex !== undefined) {
+      setOptionSelected(quizData[currentQuestion].options[answerIndex]);
     } else {
       setOptionSelected("");
     }
-  }, [currentQuesion, userAnswers]);
-
-  // useEffect(() => {
-  //   if (optionSelected === quizData[currentQuesion].answer) {
-  //     setScore((prev) => prev + 1);
-  //   }
-  // }, [optionSelected]);
+  }, [currentQuestion, userAnswers]);
 
   if (isQuizEnded) {
     return (
@@ -77,42 +73,85 @@ const Quiz = () => {
   }
 
   return (
-    <>
-      <h2>cau {currentQuesion + 1}</h2>
-      <p className="question">{quizData[currentQuesion].question}</p>
-      {quizData[currentQuesion].options.map((option, index) => (
-        <button
-          key={index}
-          className={`option ${optionSelected === option ? "selected" : ""}`}
-          // disabled={!!optionSelected && optionSelected !== option}
-          disabled={!!optionSelected}
-          onClick={() => handleSelctOption(option, index)}
-        >
-          {option}
-        </button>
-      ))}
-      {optionSelected ? (
-        optionSelected === quizData[currentQuesion].answer ? (
-          <p className="correct-answer">Câu trả lời của bạn chính xác</p>
-        ) : (
-          <p className="incorrect-answer">Câu trả lời của bạn chưa chính xác</p>
-        )
-      ) : (
-        ""
-      )}
-      {/* <p>cau tra loi cua ban: {optionSelected}</p> */}
+    <div className="quiz-container">
+      <div className="quiz-card">
+        <div className="quiz-header">
+          <h2>
+            Câu {currentQuestion + 1} / {quizData.length}
+          </h2>
+          <div className="progress-bar">
+            <div
+              className="progress-fill"
+              style={{
+                width: `${((currentQuestion + 1) / quizData.length) * 100}%`,
+              }}
+            />
+          </div>
+        </div>
 
-      <div className="nav-buttons">
-        <button onClick={goBack} disabled={currentQuesion === 0}>
-          Quay lai
-        </button>
-        <button onClick={goNext} disabled={!optionSelected}>
-          {currentQuesion === quizData.length - 1
-            ? "Hoàng thành quiz"
-            : "Kế tiếp"}
-        </button>
+        <p className="question">{quizData[currentQuestion].question}</p>
+
+        <div className="options">
+          {quizData[currentQuestion].options.map((option, index) => {
+            const isCorrect = option === quizData[currentQuestion].answer;
+            const isSelected = optionSelected === option;
+
+            return (
+              <button
+                key={index}
+                className={`option-btn
+                  ${isSelected ? "selected" : ""}
+                  ${
+                    optionSelected && isCorrect
+                      ? "correct"
+                      : optionSelected && isSelected && !isCorrect
+                        ? "incorrect"
+                        : ""
+                  }
+                `}
+                disabled={!!optionSelected}
+                onClick={() => handleSelectOption(option, index)}
+              >
+                {option}
+              </button>
+            );
+          })}
+        </div>
+
+        {optionSelected && (
+          <div className="feedback">
+            {optionSelected === quizData[currentQuestion].answer ? (
+              <p className="correct-text">✅ Chính xác!</p>
+            ) : (
+              <p className="incorrect-text">
+                ❌ Sai rồi. Đáp án đúng là:{" "}
+                <strong>{quizData[currentQuestion].answer}</strong>
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className="nav-buttons">
+          <button
+            className="nav-btn secondary"
+            onClick={goBack}
+            disabled={currentQuestion === 0}
+          >
+            Quay lại
+          </button>
+          <button
+            className="nav-btn primary"
+            onClick={goNext}
+            disabled={!optionSelected}
+          >
+            {currentQuestion === quizData.length - 1
+              ? "Hoàn thành"
+              : "Tiếp theo"}
+          </button>
+        </div>
       </div>
-    </>
+    </div>
   );
 };
+
 export default Quiz;
